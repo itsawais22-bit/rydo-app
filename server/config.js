@@ -9,8 +9,8 @@ module.exports = {
   port: process.env.PORT || 3000,
   jwtSecret: process.env.JWT_SECRET || 'rydo-dev-secret-change-me',
   jwtExpiresIn: '7d',
-  dbPath: path.join(ROOT, 'data', 'rydo.db'),
-  uploadsDir: path.join(ROOT, 'uploads'),
+  dbPath: process.env.VERCEL ? path.join('/tmp', 'rydo.db') : path.join(ROOT, 'data', 'rydo.db'),
+  uploadsDir: process.env.VERCEL ? path.join('/tmp', 'uploads') : path.join(ROOT, 'uploads'),
   publicDir: path.join(ROOT, 'public'),
   // Demo-mode OTP/reset codes are returned in the API response and logged to
   // the server console instead of being sent by SMS/email, since this is a
