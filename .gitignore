@@ -7,3 +7,5 @@ uploads/avatars/*
 !uploads/avatars/.gitkeep
 .env
 *.log
+.neon
+.env.local

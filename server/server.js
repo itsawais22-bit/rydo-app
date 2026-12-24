@@ -4,7 +4,6 @@ const express = require('express');
 const { Server } = require('socket.io');
 
 const config = require('./config');
-require('./db'); // opens the SQLite connection and applies schema.sql on boot
 const seed = require('./db/seed');
 
 const sockets = require('./sockets');
@@ -37,10 +36,8 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/complaints', complaintRoutes);
 
-app.get('/api/health', (req, res) => res.json({ ok: true, name: 'RYDO API' }));
+app.get('/api/health', (req, res) => res.json({ ok: true, name: 'RYDO API', db: 'neon-postgres' }));
 
-// Friendly fallbacks for the SPA-style dashboard pages (deep links to
-// rider.html, driver.html, admin.html should still serve the file, not 404).
 ['rider', 'driver', 'admin', 'auth'].forEach((page) => {
   app.get(`/${page}`, (req, res) => res.sendFile(path.join(config.publicDir, `${page}.html`)));
 });
@@ -48,15 +45,14 @@ app.get('/api/health', (req, res) => res.json({ ok: true, name: 'RYDO API' }));
 app.use('/api', notFound);
 app.use(errorMiddleware);
 
-// First boot on a brand-new database: seed fare config + traffic levels +
-// an admin account so the app is immediately usable. Safe to call every
-// time — every insert is "only if it doesn't already exist".
-try {
-  seed();
-} catch (err) {
-  console.error('Seeding failed:', err.message);
+if (require.main === module) {
+  seed()
+    .catch((err) => console.error('Seeding failed:', err.message))
+    .finally(() => {
+      server.listen(config.port, () => {
+        console.log(`\n  RYDO is running → http://localhost:${config.port}\n`);
+      });
+    });
 }
 
-server.listen(config.port, () => {
-  console.log(`\n  RYDO is running → http://localhost:${config.port}\n`);
-});
+module.exports = app;

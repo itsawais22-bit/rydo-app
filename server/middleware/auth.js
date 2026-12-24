@@ -5,14 +5,14 @@ const db = require('../db');
 /** Reads the bearer token, loads the user, and attaches it to req.user.
  * Rejects the request if the token is missing/invalid or the account has
  * been suspended by an admin. */
-function requireAuth(req, res, next) {
+async function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   if (!token) return res.status(401).json({ error: 'Sign in to continue.' });
 
   try {
     const payload = jwt.verify(token, config.jwtSecret);
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(payload.sub);
+    const user = await db.get('SELECT * FROM users WHERE id = ?', [payload.sub]);
     if (!user) return res.status(401).json({ error: 'Your session is no longer valid.' });
     if (user.status === 'suspended') {
       return res.status(403).json({ error: 'This account has been suspended.' });

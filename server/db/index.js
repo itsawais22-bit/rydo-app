@@ -1,48 +1,93 @@
-// Opens the SQLite file and makes sure the schema exists.
-// Uses Node's BUILT-IN sqlite module (node:sqlite), so there is nothing to
-// compile and `npm install` can never fail on a native addon.
-// The small wrapper below keeps the same API the rest of the project uses
-// (db.prepare(...).get/all/run, db.exec, db.pragma, db.transaction).
+// PostgreSQL (Neon) database connection & helper wrapper.
+const { Pool } = require('pg');
 const fs = require('fs');
 const path = require('path');
-const config = require('../config');
 
-let DatabaseSync;
-try {
-  ({ DatabaseSync } = require('node:sqlite'));
-} catch (e) {
-  console.error('\nRYDO needs Node.js 22.13 or newer (it uses the built-in SQLite).');
-  console.error('You are running Node ' + process.version + '. Please update from https://nodejs.org\n');
-  process.exit(1);
+const connectionString = process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED;
+
+if (!connectionString) {
+  console.warn('[RYDO] DATABASE_URL is not set. Database queries will fail until it is configured.');
 }
 
-fs.mkdirSync(path.dirname(config.dbPath), { recursive: true });
+const pool = new Pool({
+  connectionString,
+  ssl: connectionString && !connectionString.includes('localhost') && !connectionString.includes('127.0.0.1')
+    ? { rejectUnauthorized: false }
+    : false,
+  max: 10,
+});
 
-const raw = new DatabaseSync(config.dbPath);
+function toPgSql(sql) {
+  let i = 0;
+  return sql
+    .replace(/datetime\('now'\)/gi, 'NOW()::text')
+    .replace(/\?/g, () => `$${++i}`);
+}
 
-const db = {
-  raw,
-  exec: (sql) => raw.exec(sql),
-  pragma: (str) => raw.exec('PRAGMA ' + str),
-  prepare: (sql) => raw.prepare(sql),
-  transaction: (fn) => (...args) => {
-    raw.exec('BEGIN');
+async function query(sql, params = []) {
+  return pool.query(toPgSql(sql), params);
+}
+
+async function get(sql, params = []) {
+  const res = await query(sql, params);
+  return res.rows[0] || undefined;
+}
+
+async function all(sql, params = []) {
+  const res = await query(sql, params);
+  return res.rows;
+}
+
+async function run(sql, params = []) {
+  const trimmed = sql.trim();
+  const isInsert = /^INSERT\s+/i.test(trimmed);
+  const hasReturning = /\bRETURNING\b/i.test(trimmed);
+  let pgSql = toPgSql(trimmed);
+  if (isInsert && !hasReturning) {
+    pgSql += ' RETURNING id';
+  }
+  const res = await pool.query(pgSql, params);
+  return {
+    changes: res.rowCount,
+    lastInsertRowid: res.rows && res.rows[0] && res.rows[0].id !== undefined ? res.rows[0].id : undefined,
+    rows: res.rows,
+  };
+}
+
+async function exec(sql) {
+  return pool.query(sql);
+}
+
+async function initSchema() {
+  const schema = fs.readFileSync(path.join(__dirname, 'schema.pg.sql'), 'utf8');
+  await pool.query(schema);
+}
+
+function transaction(fn) {
+  return async (...args) => {
+    const client = await pool.connect();
     try {
-      const result = fn(...args);
-      raw.exec('COMMIT');
+      await client.query('BEGIN');
+      const result = await fn(...args);
+      await client.query('COMMIT');
       return result;
     } catch (err) {
-      raw.exec('ROLLBACK');
+      await client.query('ROLLBACK');
       throw err;
+    } finally {
+      client.release();
     }
-  },
-  close: () => raw.close(),
+  };
+}
+
+module.exports = {
+  pool,
+  query,
+  get,
+  all,
+  run,
+  exec,
+  initSchema,
+  transaction,
+  close: () => pool.end(),
 };
-
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
-
-const schema = fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8');
-db.exec(schema);
-
-module.exports = db;

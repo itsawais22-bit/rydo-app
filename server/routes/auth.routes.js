@@ -20,14 +20,14 @@ function publicUser(user) {
 }
 
 /** Sends (or in demo mode, just logs + echoes back) a one-time code. */
-function issueOtp(userId, purpose) {
+async function issueOtp(userId, purpose) {
   const code = generateOtp();
-  db.prepare('INSERT INTO otp_codes (user_id, code, purpose, expires_at) VALUES (?, ?, ?, ?)').run(
+  await db.run('INSERT INTO otp_codes (user_id, code, purpose, expires_at) VALUES (?, ?, ?, ?)', [
     userId,
     code,
     purpose,
-    minutesFromNow(config.otpExpiryMinutes)
-  );
+    minutesFromNow(config.otpExpiryMinutes),
+  ]);
   console.log(`[RYDO demo OTP] user #${userId} (${purpose}) code: ${code}`);
   return code;
 }
@@ -45,15 +45,18 @@ router.post(
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
     }
 
-    const clash = db.prepare('SELECT id FROM users WHERE email = ? OR phone = ?').get(email, phone);
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = phone.trim();
+    const clash = await db.get('SELECT id FROM users WHERE email = ? OR phone = ?', [cleanEmail, cleanPhone]);
     if (clash) return res.status(409).json({ error: 'An account with that email or phone already exists.' });
 
     const hash = await bcrypt.hash(password, 10);
-    const info = db
-      .prepare('INSERT INTO users (name, email, phone, password_hash) VALUES (?, ?, ?, ?)')
-      .run(name.trim(), email.trim().toLowerCase(), phone.trim(), hash);
+    const info = await db.run(
+      'INSERT INTO users (name, email, phone, password_hash) VALUES (?, ?, ?, ?) RETURNING id',
+      [name.trim(), cleanEmail, cleanPhone, hash]
+    );
 
-    const demoOtp = issueOtp(info.lastInsertRowid, 'signup');
+    const demoOtp = await issueOtp(info.lastInsertRowid, 'signup');
     res.status(201).json({
       message: 'Account created. Enter the verification code to activate it.',
       userId: info.lastInsertRowid,
@@ -70,19 +73,18 @@ router.post(
     const missing = firstMissing(req.body, ['userId', 'code']);
     if (missing) return res.status(400).json({ error: missing });
 
-    const row = db
-      .prepare(
-        `SELECT * FROM otp_codes WHERE user_id = ? AND purpose = 'signup' AND consumed = 0
-         ORDER BY id DESC LIMIT 1`
-      )
-      .get(userId);
+    const row = await db.get(
+      `SELECT * FROM otp_codes WHERE user_id = ? AND purpose = 'signup' AND consumed = 0
+       ORDER BY id DESC LIMIT 1`,
+      [userId]
+    );
     if (!row || row.code !== String(code)) return res.status(400).json({ error: 'Incorrect verification code.' });
     if (isExpired(row.expires_at)) return res.status(400).json({ error: 'That code has expired. Request a new one.' });
 
-    db.prepare('UPDATE otp_codes SET consumed = 1 WHERE id = ?').run(row.id);
-    db.prepare('UPDATE users SET phone_verified = 1 WHERE id = ?').run(userId);
+    await db.query('UPDATE otp_codes SET consumed = 1 WHERE id = ?', [row.id]);
+    await db.query('UPDATE users SET phone_verified = 1 WHERE id = ?', [userId]);
 
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    const user = await db.get('SELECT * FROM users WHERE id = ?', [userId]);
     res.json({ token: signToken(user), user: publicUser(user) });
   })
 );
@@ -92,9 +94,9 @@ router.post(
   '/resend-otp',
   asyncHandler(async (req, res) => {
     const { userId } = req.body;
-    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(userId);
+    const user = await db.get('SELECT * FROM users WHERE id = ?', [userId]);
     if (!user) return res.status(404).json({ error: 'Account not found.' });
-    const demoOtp = issueOtp(userId, 'signup');
+    const demoOtp = await issueOtp(userId, 'signup');
     res.json({ message: 'A new code has been sent.', demoOtp: config.demoCommsMode ? demoOtp : undefined });
   })
 );
@@ -107,7 +109,7 @@ router.post(
     const missing = firstMissing(req.body, ['email', 'password']);
     if (missing) return res.status(400).json({ error: missing });
 
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email).trim().toLowerCase());
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [String(email).trim().toLowerCase()]);
     if (!user) return res.status(401).json({ error: 'Incorrect email or password.' });
 
     const match = await bcrypt.compare(password, user.password_hash);
@@ -115,7 +117,7 @@ router.post(
     if (user.status === 'suspended') return res.status(403).json({ error: 'This account has been suspended.' });
 
     if (!user.phone_verified) {
-      const demoOtp = issueOtp(user.id, 'signup');
+      const demoOtp = await issueOtp(user.id, 'signup');
       return res.status(403).json({
         error: 'Verify your account before signing in.',
         needsVerification: true,
@@ -135,18 +137,16 @@ router.post(
     const { email } = req.body;
     if (!isEmail(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
 
-    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email).trim().toLowerCase());
-    // Always respond the same way whether the account exists or not, so the
-    // form can't be used to probe which emails are registered.
+    const user = await db.get('SELECT * FROM users WHERE email = ?', [String(email).trim().toLowerCase()]);
     if (!user) return res.json({ message: 'If that account exists, a reset code has been sent.' });
 
     const token = generateToken();
-    db.prepare('INSERT INTO otp_codes (user_id, code, purpose, expires_at) VALUES (?, ?, ?, ?)').run(
+    await db.run('INSERT INTO otp_codes (user_id, code, purpose, expires_at) VALUES (?, ?, ?, ?)', [
       user.id,
       token,
       'reset',
-      minutesFromNow(config.resetExpiryMinutes)
-    );
+      minutesFromNow(config.resetExpiryMinutes),
+    ]);
     console.log(`[RYDO demo reset token] user #${user.id} token: ${token}`);
     res.json({
       message: 'If that account exists, a reset code has been sent.',
@@ -167,18 +167,17 @@ router.post(
       return res.status(400).json({ error: 'Password must be at least 6 characters.' });
     }
 
-    const row = db
-      .prepare(
-        `SELECT * FROM otp_codes WHERE user_id = ? AND purpose = 'reset' AND consumed = 0
-         ORDER BY id DESC LIMIT 1`
-      )
-      .get(userId);
+    const row = await db.get(
+      `SELECT * FROM otp_codes WHERE user_id = ? AND purpose = 'reset' AND consumed = 0
+       ORDER BY id DESC LIMIT 1`,
+      [userId]
+    );
     if (!row || row.code !== token) return res.status(400).json({ error: 'That reset link is invalid.' });
     if (isExpired(row.expires_at)) return res.status(400).json({ error: 'That reset link has expired.' });
 
     const hash = await bcrypt.hash(newPassword, 10);
-    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, userId);
-    db.prepare('UPDATE otp_codes SET consumed = 1 WHERE id = ?').run(row.id);
+    await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [hash, userId]);
+    await db.query('UPDATE otp_codes SET consumed = 1 WHERE id = ?', [row.id]);
 
     res.json({ message: 'Password updated. You can now sign in.' });
   })
