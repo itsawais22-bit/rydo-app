@@ -1,0 +1,48 @@
+body.auth-body {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--bg);
+}
+.auth-art {
+  position: relative;
+  background: radial-gradient(ellipse 80% 60% at 30% 10%, #152457 0%, var(--bg-dark) 60%);
+  color: var(--text-dark);
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: var(--sp-6);
+  overflow: hidden;
+}
+.auth-art-quote { max-width: 420px; }
+.auth-art-quote p { font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.3; margin-bottom: var(--sp-3); }
+.auth-art-quote span { color: var(--text-dark-muted); font-size: var(--fs-sm); }
+.auth-art-dots { position: absolute; inset: 0; opacity: 0.5; }
+
+.auth-panel { display: flex; align-items: center; justify-content: center; padding: var(--sp-6); }
+.auth-card { width: 100%; max-width: 400px; }
+.auth-card .brand-lockup { margin-bottom: var(--sp-6); }
+.auth-card h2 { margin-bottom: 6px; }
+.auth-card p.lede-sm { color: var(--text-muted); margin-bottom: var(--sp-5); font-size: var(--fs-sm); }
+
+.auth-tabs { display: flex; background: var(--surface-sunken); border-radius: var(--radius-pill); padding: 4px; margin-bottom: var(--sp-6); }
+.auth-tabs button {
+  flex: 1; padding: 0.55rem; border: none; background: transparent; border-radius: var(--radius-pill);
+  font-weight: 600; font-size: var(--fs-sm); color: var(--text-muted); cursor: pointer;
+}
+.auth-tabs button.active { background: var(--white); color: var(--text); box-shadow: var(--shadow-sm); }
+
+.auth-view { display: none; }
+.auth-view.active { display: block; animation: fade-in var(--dur-med) var(--ease-out); }
+
+.auth-foot-link { text-align: center; margin-top: var(--sp-4); font-size: var(--fs-sm); color: var(--text-muted); }
+.auth-foot-link a { color: var(--accent); font-weight: 600; }
+
+.otp-inputs { display: flex; gap: 10px; justify-content: center; margin: var(--sp-5) 0; }
+.otp-inputs input {
+  width: 46px; height: 54px; text-align: center; font-size: var(--fs-lg); font-family: var(--font-display);
+  border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+}
+
+@media (max-width: 860px) {
+  body.auth-body { grid-template-columns: 1fr; }
+  .auth-art { display: none; }
+}

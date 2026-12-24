@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RYDO — Your Ride. Your Fare. Your Freedom.</title>
+<meta name="description" content="RYDO is a ride-booking platform where you name your fare, nearby drivers compete for your trip, and you choose. Bikes, rickshaws, and cars in one app." />
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/assets/css/fonts.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/components.css" />
+<link rel="stylesheet" href="/assets/css/landing.css" />
+</head>
+<body class="landing">
+
+  <div id="rydo-loader" aria-hidden="true">
+    <div class="loader-mark">
+      <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="loader-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f6fed"/><stop offset="1" stop-color="#0b1220"/></linearGradient></defs>
+        <rect width="64" height="64" rx="18" fill="url(#loader-g)" />
+        <path d="M25 13c-6.9 0-12.3 5.3-12.3 11.9 0 8.6 12.3 20.6 12.3 20.6s12.3-12 12.3-20.6C37.3 18.3 31.9 13 25 13z" fill="#fff"/>
+        <circle cx="25" cy="24.6" r="4.6" fill="#0b1220" />
+        <path d="M26 45c6.2 1 11.3 3.6 15.4 8.2" stroke="#2fe6d6" stroke-width="3" stroke-linecap="round" stroke-dasharray="0.5 7.5" fill="none"/>
+        <circle cx="42.4" cy="54" r="3.6" fill="#2fe6d6" />
+      </svg>
+    </div>
+  </div>
+
+  <nav class="nav" id="nav">
+    <a href="/" id="nav-brand"></a>
+    <div class="nav-links">
+      <a href="#how-it-works">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#fares">Fares</a>
+      <a href="#drive">Become a driver</a>
+    </div>
+    <div class="nav-actions">
+      <a href="/auth" class="btn btn-ghost-dark btn-sm">Log in</a>
+      <a href="/auth?mode=signup" class="btn btn-accent btn-sm">Sign up</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <canvas class="hero-canvas" id="hero-canvas"></canvas>
+    <div class="hero-noise" aria-hidden="true"></div>
+
+    <div class="float-card float-card-offer" aria-hidden="true">
+      <div class="float-card-row">
+        <div class="avatar avatar-sm">BA</div>
+        <div>
+          <strong>Bilal offered you</strong>
+          <span class="float-card-amount">PKR 420</span>
+        </div>
+      </div>
+    </div>
+    <div class="float-card float-card-rating" aria-hidden="true">
+      <span class="stars">★★★★★</span>
+      <strong>4.9</strong> <span class="muted-dark">· 230 rides</span>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="hero-eyebrow-free hero-reveal">Propose your fare — nearby drivers compete for it</span>
+        <h1 class="hero-headline">
+          <span class="line-mask"><span class="line-inner">Your Ride.</span></span>
+          <span class="line-mask"><span class="line-inner">Your Fare.</span></span>
+          <span class="line-mask"><span class="line-inner">Your Freedom.</span></span>
+        </h1>
+        <p class="lede hero-reveal">Set a pickup and drop, name what you're willing to pay, and watch verified drivers respond with real offers. Pick the one you like. No surge mystery, no fixed price handed down to you.</p>
+        <div class="hero-ctas hero-reveal">
+          <a href="/auth" class="btn btn-accent btn-lg">Book a ride</a>
+          <a href="/auth?mode=driver" class="btn btn-ghost-dark btn-lg">Become a driver</a>
+        </div>
+      </div>
+
+      <div class="fare-widget hero-reveal">
+        <h3>See what you'd pay, right now</h3>
+        <p class="muted-dark">Calculated live by RYDO's real fare engine — not a placeholder number.</p>
+        <div class="vehicle-pick" role="group" aria-label="Vehicle type">
+          <button type="button" data-vehicle="bike">Bike</button>
+          <button type="button" data-vehicle="rickshaw" class="active">Rickshaw</button>
+          <button type="button" data-vehicle="car">Car</button>
+        </div>
+        <div class="range-row">
+          <label><span>Trip distance</span><span id="distance-label">5.0 km</span></label>
+          <input type="range" id="distance-range" min="1" max="25" step="0.5" value="5" />
+        </div>
+        <div class="range-row">
+          <label><span>Traffic right now</span><span id="traffic-label">Medium</span></label>
+          <input type="range" id="traffic-range" min="0" max="3" step="1" value="1" />
+        </div>
+        <hr class="route-divider" style="margin: 14px 0; opacity: .25;" />
+        <div class="fare-breakdown" id="fare-breakdown">
+          <div class="skeleton" style="height:14px;width:70%;margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:14px;width:50%;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-cue hero-reveal" aria-hidden="true"><span></span></div>
+  </header>
+
+  <main>
+    <section class="section" id="how-it-works">
+      <div class="container">
+        <div class="section-head">
+          <h2>Book a ride like you're the one in control</h2>
+          <p class="muted">Five steps, start to finish.</p>
+        </div>
+        <ol class="journey" id="journey-list">
+          <div class="journey-fill" id="journey-fill" aria-hidden="true"></div>
+          <li class="journey-stop reveal" data-step="1">
+            <h3>Set your pickup and destination</h3>
+            <p>Drop two pins or search an address. RYDO works out the distance and an upfront fare estimate for bike, rickshaw, or car.</p>
+          </li>
+          <li class="journey-stop reveal" data-step="2">
+            <h3>Name your fare</h3>
+            <p>Keep the suggested price or offer your own. It's your trip — you set the terms you're starting the conversation from.</p>
+          </li>
+          <li class="journey-stop reveal" data-step="3">
+            <h3>Compare real driver offers</h3>
+            <p>Nearby verified drivers see your request and respond — accepting your price or countering with their own. You pick who you ride with.</p>
+          </li>
+          <li class="journey-stop reveal" data-step="4">
+            <h3>Track the whole trip live</h3>
+            <p>Watch your driver approach on the map, start the ride with a one-time code, and get live status updates until you're dropped off.</p>
+          </li>
+          <li class="journey-stop reveal" data-step="5">
+            <h3>Pay your way</h3>
+            <p>Cash in hand or RYDO Wallet — your choice, every time. Rate the trip and you're done.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section" id="features" style="background: var(--surface-sunken);">
+      <div class="container">
+        <div class="section-head">
+          <h2>Everything a modern ride-booking app needs — built in, not bolted on</h2>
+        </div>
+        <div class="features-list">
+          <div class="feature-row reveal">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5Z"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+            </div>
+            <div><h3>One account, two hats</h3><p>Every rider can apply to drive from the same login. Switch between Rider Mode and Driver Mode without juggling two apps — and the system always stops you from accepting your own ride.</p></div>
+          </div>
+          <div class="feature-row reveal">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+            </div>
+            <div><h3>Verified drivers only</h3><p>CNIC, driving license, and vehicle registration are reviewed before anyone goes online. A CNIC photo can even auto-fill part of the application in your browser to save time.</p></div>
+          </div>
+          <div class="feature-row reveal">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="3"/><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7Z"/></svg>
+            </div>
+            <div><h3>Smart driver finder</h3><p>See every verified driver nearby — their vehicle, rating, and real ETA — and pick who picks you up instead of being assigned one.</p></div>
+          </div>
+          <div class="feature-row reveal">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M5 17H3V7l4-4h5l3 4h4a2 2 0 0 1 2 2v8h-2"/></svg>
+            </div>
+            <div><h3>Intelligent carpooling</h3><p>Heading the same way as another rider? Car trips can pool automatically — same route, shared cost, both of you still tracked separately.</p></div>
+          </div>
+          <div class="feature-row reveal">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            </div>
+            <div><h3>Live tracking and alerts</h3><p>Every offer, acceptance, arrival, and status change reaches you the moment it happens — no refreshing to check.</p></div>
+          </div>
+          <div class="feature-row reveal">
+            <div class="feature-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg>
+            </div>
+            <div><h3>Ratings that mean something</h3><p>Both sides rate every completed trip, and complaints go straight to RYDO's admin team — not lost in a support queue.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fares">
+      <div class="container">
+        <div class="section-head">
+          <h2>Fares you can see the math on</h2>
+          <p class="muted">Current base rates, loaded live from RYDO's fare configuration.</p>
+        </div>
+        <div class="fare-table-wrap">
+          <table class="fare-table">
+            <thead><tr><th>Vehicle</th><th>Base fare</th><th>Per km</th><th>Per minute waiting</th><th>Minimum fare</th></tr></thead>
+            <tbody id="fare-table-body">
+              <tr><td colspan="5"><div class="skeleton" style="height:16px;"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="drive">
+      <div class="container">
+        <div class="driver-cta reveal">
+          <div>
+            <h2>Drive when you want. Keep what you earn.</h2>
+            <p>Apply once with your CNIC, driving license, and vehicle documents. Once an admin verifies you, flip into Driver Mode from the very same account you already have — no second app, no second sign-up.</p>
+            <div class="hero-ctas" style="margin-top: 24px;">
+              <a href="/auth?mode=driver" class="btn btn-accent btn-lg">Apply to drive</a>
+            </div>
+          </div>
+          <div class="driver-stats">
+            <div class="driver-stat"><span>Platform commission</span><strong><span class="count-up" data-count-to="10">0</span>%</strong></div>
+            <div class="driver-stat"><span>Vehicles supported</span><strong>Bike, rickshaw, car</strong></div>
+            <div class="driver-stat"><span>Payout</span><strong>Cash or wallet</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top">
+        <div id="footer-brand"></div>
+        <div class="footer-links">
+          <div class="footer-col">
+            <h4>Platform</h4>
+            <a href="#how-it-works">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#fares">Fares</a>
+          </div>
+          <div class="footer-col">
+            <h4>Drive with RYDO</h4>
+            <a href="#drive">Become a driver</a>
+            <a href="/auth?mode=driver">Driver application</a>
+          </div>
+          <div class="footer-col">
+            <h4>Account</h4>
+            <a href="/auth">Log in</a>
+            <a href="/auth?mode=signup">Sign up</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; <span id="footer-year"></span> RYDO. University project — not a commercial carrier.</span>
+        <span>Built with a hybrid fare calculator, live negotiation, and verified drivers.</span>
+      </div>
+    </div>
+  </footer>
+
+<script src="/assets/vendor/gsap.min.js"></script>
+<script src="/assets/vendor/ScrollTrigger.min.js"></script>
+<script src="/assets/js/logo.js"></script>
+<script src="/assets/js/api.js"></script>
+<script type="module" src="/assets/js/landing.js"></script>
+</body>
+</html>

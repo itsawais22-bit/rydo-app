@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Log in or sign up — RYDO</title>
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/assets/css/fonts.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/components.css" />
+<link rel="stylesheet" href="/assets/css/auth.css" />
+</head>
+<body class="auth-body">
+
+  <section class="auth-art">
+    <a href="/" id="auth-brand"></a>
+    <div class="auth-art-quote">
+      <p>"Every fare starts as a conversation, not a number handed down to you."</p>
+      <span>Set your price, compare real offers from nearby drivers, and pick the one that works for you.</span>
+    </div>
+    <span style="color: var(--text-dark-muted); font-size: var(--fs-xs);">RYDO — Unified Ride-Booking Platform</span>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="brand-lockup" id="card-brand" style="display:none;"></div>
+
+      <div class="auth-tabs" id="main-tabs">
+        <button type="button" data-view="login" class="active">Log in</button>
+        <button type="button" data-view="signup">Sign up</button>
+      </div>
+
+      <div class="auth-view active" data-view="login">
+        <h2>Welcome back</h2>
+        <p class="lede-sm">Log in to book a ride or switch into Driver Mode.</p>
+        <form id="login-form">
+          <div class="field"><label for="login-email">Email</label><input id="login-email" type="email" name="email" required /></div>
+          <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" required /></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Log in</button>
+        </form>
+        <p class="auth-foot-link"><a href="#" data-goto="forgot">Forgot your password?</a></p>
+      </div>
+
+      <div class="auth-view" data-view="signup">
+        <h2>Create your account</h2>
+        <p class="lede-sm" id="signup-lede">One account works as both rider and driver — apply to drive any time after signing up.</p>
+        <form id="signup-form">
+          <div class="field"><label for="su-name">Full name</label><input id="su-name" name="name" required /></div>
+          <div class="field"><label for="su-email">Email</label><input id="su-email" type="email" name="email" required /></div>
+          <div class="field"><label for="su-phone">Phone</label><input id="su-phone" name="phone" placeholder="+923001234567" required /></div>
+          <div class="field"><label for="su-password">Password</label><input id="su-password" type="password" name="password" minlength="6" required /></div>
+          <div class="field"><label for="su-confirm">Confirm password</label><input id="su-confirm" type="password" name="confirmPassword" minlength="6" required /></div>
+          <div class="field-error" id="signup-error" style="display:none;"></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Create account</button>
+        </form>
+      </div>
+
+      <div class="auth-view" data-view="otp">
+        <h2>Verify your account</h2>
+        <p class="lede-sm">Enter the 6-digit code we generated for you.<br><span class="muted" id="otp-demo-hint"></span></p>
+        <form id="otp-form">
+          <div class="otp-inputs">
+            <input maxlength="1" inputmode="numeric" pattern="[0-9]" />
+            <input maxlength="1" inputmode="numeric" pattern="[0-9]" />
+            <input maxlength="1" inputmode="numeric" pattern="[0-9]" />
+            <input maxlength="1" inputmode="numeric" pattern="[0-9]" />
+            <input maxlength="1" inputmode="numeric" pattern="[0-9]" />
+            <input maxlength="1" inputmode="numeric" pattern="[0-9]" />
+          </div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Verify and continue</button>
+        </form>
+        <p class="auth-foot-link"><a href="#" id="resend-otp">Resend code</a></p>
+      </div>
+
+      <div class="auth-view" data-view="forgot">
+        <h2>Reset your password</h2>
+        <p class="lede-sm">Enter your account email and we'll generate a reset code.</p>
+        <form id="forgot-form">
+          <div class="field"><label for="forgot-email">Email</label><input id="forgot-email" type="email" name="email" required /></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Send reset code</button>
+        </form>
+        <p class="auth-foot-link"><a href="#" data-goto="login">Back to log in</a></p>
+      </div>
+
+      <div class="auth-view" data-view="reset">
+        <h2>Set a new password</h2>
+        <p class="lede-sm" id="reset-demo-hint"></p>
+        <form id="reset-form">
+          <div class="field"><label for="reset-token">Reset code</label><input id="reset-token" name="token" required /></div>
+          <div class="field"><label for="reset-password">New password</label><input id="reset-password" type="password" name="newPassword" minlength="6" required /></div>
+          <button class="btn btn-primary btn-block btn-lg" type="submit">Update password</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+<script src="/assets/js/logo.js"></script>
+<script src="/assets/js/api.js"></script>
+<script src="/assets/js/auth-client.js"></script>
+<script src="/assets/js/toast.js"></script>
+<script src="/assets/js/auth.js"></script>
+</body>
+</html>

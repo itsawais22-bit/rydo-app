@@ -1,0 +1,105 @@
+/*
+  RYDO design tokens.
+  Concept: the brand's one real differentiator is that the fare is a
+  negotiation, not a dictation — "Your Ride. Your Fare. Your Freedom."
+  The whole visual system is built around a road/route motif (dashes,
+  travelling light, a pin-drop) rather than generic SaaS chrome, on the
+  navy / electric-blue / cyan palette the brief asked for.
+*/
+:root {
+  /* Core palette */
+  --navy-950: #070b1a;
+  --navy-900: #0c1228;
+  --navy-800: #121a38;
+  --navy-700: #1b2548;
+  --blue-600: #2f6fed;
+  --blue-500: #4a84f5;
+  --blue-400: #6fa0ff;
+  --cyan-400: #2fe6d6;
+  --cyan-300: #7af2e6;
+  --white: #ffffff;
+  --gray-050: #f4f6fb;
+  --gray-100: #e8ecf7;
+  --gray-300: #c3cbe0;
+  --gray-500: #6b7589;
+  --gray-700: #434a5c;
+  --ink-900: #0b1220;
+
+  --success: #27c282;
+  --warning: #f2a93b;
+  --danger: #f1555b;
+
+  /* Semantic surfaces (light mode = default app chrome) */
+  --bg: var(--gray-050);
+  --surface: var(--white);
+  --surface-sunken: var(--gray-100);
+  --text: var(--ink-900);
+  --text-muted: var(--gray-500);
+  --border: var(--gray-100);
+  --accent: var(--blue-600);
+  --accent-contrast: var(--white);
+
+  /* Dark surfaces, used for the marketing hero + sidebars */
+  --bg-dark: var(--navy-950);
+  --surface-dark: var(--navy-900);
+  --surface-dark-raised: var(--navy-800);
+  --border-dark: var(--navy-700);
+  --text-dark: var(--white);
+  --text-dark-muted: #9aa5c4;
+
+  /* Typography */
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.9375rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: 1.375rem;
+  --fs-xl: 1.75rem;
+  --fs-2xl: 2.25rem;
+  --fs-3xl: 3rem;
+  --fs-4xl: 3.75rem;
+
+  /* Spacing scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  /* Layered shadows — two or three shadows stacked (a tight contact shadow +
+     a soft ambient one) read as real depth; a single soft blur reads flat. */
+  --shadow-xs: 0 1px 2px rgba(11, 18, 32, 0.05), 0 1px 1px rgba(11, 18, 32, 0.04);
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.04), 0 4px 10px rgba(11, 18, 32, 0.06);
+  --shadow-md: 0 2px 6px rgba(11, 18, 32, 0.05), 0 16px 32px -8px rgba(11, 18, 32, 0.14);
+  --shadow-lg: 0 4px 12px rgba(7, 11, 26, 0.08), 0 32px 64px -12px rgba(7, 11, 26, 0.28);
+  --shadow-xl: 0 8px 24px rgba(7, 11, 26, 0.12), 0 48px 96px -16px rgba(7, 11, 26, 0.38);
+  --shadow-glow: 0 0 0 1px rgba(47, 230, 214, 0.22), 0 8px 24px rgba(47, 111, 237, 0.22), 0 0 48px rgba(47, 230, 214, 0.16);
+  --shadow-glow-lg: 0 0 0 1px rgba(255,255,255,0.08), 0 24px 48px rgba(47, 111, 237, 0.28), 0 0 80px rgba(47, 230, 214, 0.18);
+  --shadow-inset-top: inset 0 1px 0 rgba(255,255,255,0.5);
+
+  --grad-brand: linear-gradient(135deg, var(--blue-600), #4a3df0 55%, #7a2fe0);
+  --grad-brand-dark: linear-gradient(145deg, #15204a, var(--navy-950));
+  --grad-cyan: linear-gradient(135deg, var(--cyan-400), var(--blue-500));
+  --grad-mesh-light: radial-gradient(circle at 15% 20%, rgba(47,111,237,0.10), transparent 45%),
+                     radial-gradient(circle at 85% 0%, rgba(47,230,214,0.10), transparent 40%);
+  --grad-noise-opacity: 0.025;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-fast: 150ms;
+  --dur-med: 320ms;
+  --dur-slow: 640ms;
+  --dur-slower: 900ms;
+}
