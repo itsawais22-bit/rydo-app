@@ -15,18 +15,15 @@ const DOC_FIELDS = [
   { name: 'vehicleDoc', maxCount: 1 },
 ];
 
-// POST /api/drivers/apply — the Driver Upgrade Request.
-// Accepts the three required documents plus vehicle details. OCR-based
-// autofill happens client-side (Tesseract.js reads the CNIC in the browser
-// before submit); the server just stores whatever the form sends.
 router.post(
   '/apply',
   requireAuth,
   uploadDocs.fields(DOC_FIELDS),
   asyncHandler(async (req, res) => {
-    const pending = db
-      .prepare("SELECT id FROM driver_applications WHERE user_id = ? AND status IN ('pending','approved')")
-      .get(req.user.id);
+    const pending = await db.get(
+      "SELECT id FROM driver_applications WHERE user_id = ? AND status IN ('pending','approved')",
+      [req.user.id]
+    );
     if (pending) {
       return res.status(409).json({ error: 'You already have a pending or approved driver application.' });
     }
@@ -41,14 +38,12 @@ router.post(
       return res.status(400).json({ error: 'CNIC, driving license, and vehicle registration documents are all required.' });
     }
 
-    const info = db
-      .prepare(
-        `INSERT INTO driver_applications
-           (user_id, cnic_number, cnic_doc_path, license_number, license_doc_path,
-            vehicle_type, vehicle_make, vehicle_model, vehicle_plate, vehicle_doc_path)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
+    const info = await db.run(
+      `INSERT INTO driver_applications
+         (user_id, cnic_number, cnic_doc_path, license_number, license_doc_path,
+          vehicle_type, vehicle_make, vehicle_model, vehicle_plate, vehicle_doc_path)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id`,
+      [
         req.user.id,
         req.body.cnicNumber || null,
         `/uploads/docs/${files.cnicDoc[0].filename}`,
@@ -58,55 +53,70 @@ router.post(
         req.body.vehicleMake,
         req.body.vehicleModel,
         req.body.vehiclePlate,
-        `/uploads/docs/${files.vehicleDoc[0].filename}`
-      );
+        `/uploads/docs/${files.vehicleDoc[0].filename}`,
+      ]
+    );
 
     res.status(201).json({ applicationId: info.lastInsertRowid, status: 'pending' });
   })
 );
 
-// GET /api/drivers/application/me
-router.get('/application/me', requireAuth, (req, res) => {
-  const app = db
-    .prepare('SELECT * FROM driver_applications WHERE user_id = ? ORDER BY id DESC LIMIT 1')
-    .get(req.user.id);
-  res.json({ application: app || null });
-});
+router.get(
+  '/application/me',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const app = await db.get('SELECT * FROM driver_applications WHERE user_id = ? ORDER BY id DESC LIMIT 1', [req.user.id]);
+    res.json({ application: app || null });
+  })
+);
 
-// GET /api/drivers/status/me
-router.get('/status/me', requireAuth, requireDriverEnabled, (req, res) => {
-  const status = db.prepare('SELECT * FROM driver_status WHERE user_id = ?').get(req.user.id);
-  res.json({ status: status || null });
-});
+router.get(
+  '/status/me',
+  requireAuth,
+  requireDriverEnabled,
+  asyncHandler(async (req, res) => {
+    const status = await db.get('SELECT * FROM driver_status WHERE user_id = ?', [req.user.id]);
+    res.json({ status: status || null });
+  })
+);
 
-// POST /api/drivers/status { online, lat, lng, heading }
-router.post('/status', requireAuth, requireDriverEnabled, (req, res) => {
-  const { online, lat, lng, heading } = req.body;
-  const driverApp = db
-    .prepare("SELECT vehicle_type FROM driver_applications WHERE user_id = ? AND status = 'approved'")
-    .get(req.user.id);
+router.post(
+  '/status',
+  requireAuth,
+  requireDriverEnabled,
+  asyncHandler(async (req, res) => {
+    const { online, lat, lng, heading } = req.body;
+    const driverApp = await db.get(
+      "SELECT vehicle_type FROM driver_applications WHERE user_id = ? AND status = 'approved'",
+      [req.user.id]
+    );
 
-  db.prepare(
-    `INSERT INTO driver_status (user_id, is_online, vehicle_type, lat, lng, heading, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, datetime('now'))
-     ON CONFLICT(user_id) DO UPDATE SET is_online = excluded.is_online, lat = excluded.lat,
-       lng = excluded.lng, heading = excluded.heading, updated_at = datetime('now')`
-  ).run(req.user.id, online ? 1 : 0, driverApp?.vehicle_type, lat ?? null, lng ?? null, heading ?? 0);
+    await db.query(
+      `INSERT INTO driver_status (user_id, is_online, vehicle_type, lat, lng, heading, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, NOW()::text)
+       ON CONFLICT (user_id) DO UPDATE SET
+         is_online = EXCLUDED.is_online,
+         lat = EXCLUDED.lat,
+         lng = EXCLUDED.lng,
+         heading = EXCLUDED.heading,
+         updated_at = NOW()::text`,
+      [req.user.id, online ? 1 : 0, driverApp?.vehicle_type || null, lat ?? null, lng ?? null, heading ?? 0]
+    );
 
-  res.json({ online: !!online });
-});
+    res.json({ online: !!online });
+  })
+);
 
-// GET /api/drivers/nearby?lat=&lng=&vehicleType=
-// Smart Driver Finder: only verified (approved), online drivers within the
-// configured radius, enriched with live distance, rating, and ETA.
-router.get('/nearby', requireAuth, (req, res) => {
-  const lat = Number(req.query.lat);
-  const lng = Number(req.query.lng);
-  const vehicleType = req.query.vehicleType;
-  if (Number.isNaN(lat) || Number.isNaN(lng)) return res.status(400).json({ error: 'lat and lng are required.' });
+router.get(
+  '/nearby',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const lat = Number(req.query.lat);
+    const lng = Number(req.query.lng);
+    const vehicleType = req.query.vehicleType;
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return res.status(400).json({ error: 'lat and lng are required.' });
 
-  let rows = db
-    .prepare(
+    let rows = await db.all(
       `SELECT u.id, u.name, u.avatar_path, u.rating_avg, u.rating_count,
               ds.lat, ds.lng, ds.vehicle_type, da.vehicle_make, da.vehicle_model, da.vehicle_plate
        FROM driver_status ds
@@ -115,21 +125,22 @@ router.get('/nearby', requireAuth, (req, res) => {
        WHERE ds.is_online = 1 AND u.status = 'active' AND u.id != ?
          AND u.id NOT IN (
            SELECT driver_id FROM rides WHERE driver_id IS NOT NULL AND status NOT IN ('completed','cancelled')
-         )`
-    )
-    .all(req.user.id);
+         )`,
+      [req.user.id]
+    );
 
-  if (vehicleType) rows = rows.filter((d) => d.vehicle_type === vehicleType);
+    if (vehicleType) rows = rows.filter((d) => d.vehicle_type === vehicleType);
 
-  const enriched = rows
-    .map((d) => {
-      const km = distanceKm({ lat, lng }, { lat: d.lat, lng: d.lng });
-      return { ...d, distanceKm: Math.round(km * 10) / 10, etaMin: estimateDurationMin(km, d.vehicle_type) };
-    })
-    .filter((d) => d.distanceKm <= config.driverSearchRadiusKm)
-    .sort((a, b) => a.distanceKm - b.distanceKm);
+    const enriched = rows
+      .map((d) => {
+        const km = distanceKm({ lat, lng }, { lat: Number(d.lat), lng: Number(d.lng) });
+        return { ...d, distanceKm: Math.round(km * 10) / 10, etaMin: estimateDurationMin(km, d.vehicle_type) };
+      })
+      .filter((d) => d.distanceKm <= config.driverSearchRadiusKm)
+      .sort((a, b) => a.distanceKm - b.distanceKm);
 
-  res.json({ drivers: enriched });
-});
+    res.json({ drivers: enriched });
+  })
+);
 
 module.exports = router;

@@ -38,7 +38,7 @@ app.use('/api/complaints', complaintRoutes);
 
 app.get('/api/health', (req, res) => res.json({ ok: true, name: 'RYDO API', db: 'neon-postgres' }));
 
-['rider', 'driver', 'admin', 'auth'].forEach((page) => {
+['rider', 'driver', 'admin', 'auth', 'faq'].forEach((page) => {
   app.get(`/${page}`, (req, res) => res.sendFile(path.join(config.publicDir, `${page}.html`)));
 });
 

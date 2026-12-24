@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FAQ — RYDO</title>
+<meta name="description" content="Answers to common questions about booking rides, fare negotiation, carpooling, wallets, driver verification, and safety on RYDO." />
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="/assets/css/fonts.css" />
+<link rel="stylesheet" href="/assets/css/tokens.css" />
+<link rel="stylesheet" href="/assets/css/base.css" />
+<link rel="stylesheet" href="/assets/css/components.css" />
+<link rel="stylesheet" href="/assets/css/faq.css" />
+</head>
+<body class="faq-body">
+
+  <nav class="faq-nav">
+    <a href="/" id="faq-brand" aria-label="RYDO Home"></a>
+    <div class="faq-nav-links">
+      <a href="/">Home</a>
+      <a href="/faq" class="active">FAQ</a>
+      <a href="/rider" id="nav-rider-link" style="display:none;">Rider dashboard</a>
+      <a href="/driver" id="nav-driver-link" style="display:none;">Driver mode</a>
+    </div>
+    <div class="faq-nav-actions" id="faq-nav-actions">
+      <a href="/auth" class="btn btn-ghost-dark btn-sm">Log in</a>
+      <a href="/auth?mode=signup" class="btn btn-accent btn-sm">Sign up</a>
+    </div>
+  </nav>
+
+  <main class="faq-main">
+    <header class="faq-hero">
+      <span class="faq-eyebrow">Help center</span>
+      <h1>Frequently asked questions</h1>
+      <p>Everything you need to know about naming your fare, matching with verified drivers, sharing carpool trips, payments, and switching into Driver Mode.</p>
+    </header>
+
+    <div class="faq-controls">
+      <div class="faq-search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="faq-search" class="faq-search" type="search" placeholder="Search questions (e.g. fare, carpool, OTP, wallet, driver)..." autocomplete="off" />
+      </div>
+      <div class="faq-cats" role="tablist" aria-label="Filter questions by category">
+        <button type="button" class="faq-cat active" data-cat="all">All (12)</button>
+        <button type="button" class="faq-cat" data-cat="rides">Rides &amp; Fares</button>
+        <button type="button" class="faq-cat" data-cat="safety">Safety &amp; OTP</button>
+        <button type="button" class="faq-cat" data-cat="payments">Wallet &amp; Payments</button>
+        <button type="button" class="faq-cat" data-cat="drivers">Driver Mode</button>
+      </div>
+    </div>
+
+    <div class="faq-list" id="faq-list"></div>
+    <div class="faq-empty" id="faq-empty" style="display:none;">No matching questions found. Try a different search term or reset the filter.</div>
+
+    <section class="faq-cta">
+      <div>
+        <h3>Still have a question?</h3>
+        <p>Log in to book a ride, apply as a driver, or submit a complaint from your dashboard.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="/auth" class="btn btn-accent btn-sm" id="faq-cta-primary">Go to log in</a>
+        <a href="/" class="btn btn-ghost-dark btn-sm">Back home</a>
+      </div>
+    </section>
+  </main>
+
+<script src="/assets/js/logo.js"></script>
+<script>
+  rydoMountLogo('faq-brand', { dark: true });
+
+  const FAQS = [
+    {
+      cat: 'rides',
+      q: 'How does fare negotiation work on RYDO?',
+      a: 'When you book a ride, RYDO shows you a transparent breakdown (base fare, distance, waiting time, and traffic adjustment). You can either keep the suggested fare or enter your own offer in PKR. Nearby verified drivers see your request and can accept your price or send a counter-offer — you compare every offer and pick the driver you want.'
+    },
+    {
+      cat: 'rides',
+      q: 'What vehicle types can I book?',
+      a: 'RYDO supports three vehicle categories in one app: Bike (fastest and most affordable for solo trips), Rickshaw (ideal for short city rides), and Car (comfortable for longer trips and eligible for carpooling).'
+    },
+    {
+      cat: 'rides',
+      q: 'How is the traffic adjustment calculated?',
+      a: 'Each traffic tier (Light, Medium, Heavy, Severe) applies a multiplier and a per-minute compensation fee so drivers are fairly paid for real time spent in congestion. Admin accounts can configure these rates live in the Fare & Traffic panel.'
+    },
+    {
+      cat: 'rides',
+      q: 'What is carpooling and how much does it save?',
+      a: 'When you book a Car ride with "Allow carpooling" checked, RYDO automatically looks for up to 3 riders heading in the same general direction (nearby pickup, nearby drop-off, aligned bearing). Once matched, pickups are sequenced nearest-first and each rider gets 25% off their solo fare.'
+    },
+    {
+      cat: 'safety',
+      q: 'Why do I need a 4-digit start OTP for every trip?',
+      a: 'Your start OTP ensures the right passenger boards the right vehicle. Drivers cannot move a ride to "in progress" until they enter the exact start code displayed on your Active Ride screen.'
+    },
+    {
+      cat: 'safety',
+      q: 'How are drivers verified before they can accept rides?',
+      a: 'Every driver must submit their CNIC, driving license, and vehicle registration documents. Applications stay in a pending queue until an admin reviews and approves them. Only approved drivers appear in nearby search results and receive ride requests.'
+    },
+    {
+      cat: 'safety',
+      q: 'What happens if I need to cancel a ride or report an issue?',
+      a: 'Either party can cancel an active ride before completion with an optional reason. If something goes wrong during a trip, you can submit a complaint from the platform, and admins can investigate, resolve, or dismiss it from the Complaints dashboard.'
+    },
+    {
+      cat: 'payments',
+      q: 'Which payment methods are supported?',
+      a: 'You can pay with Cash directly to the driver at the end of the trip, or with your in-app RYDO Wallet. For wallet rides, the fare is deducted automatically on completion and the driver receives the net amount after the 10% platform commission.'
+    },
+    {
+      cat: 'payments',
+      q: 'Is the wallet top-up connected to a real bank or card?',
+      a: 'No — because RYDO is a university project, wallet top-ups are simulated so you can test the full cashless payment flow, balance updates, driver earnings, and transaction history without a real payment gateway.'
+    },
+    {
+      cat: 'payments',
+      q: 'Can I receive a refund for a completed ride?',
+      a: 'Yes. Admins can issue refunds on any paid ride from the platform. Wallet refunds credit back to the rider\'s balance immediately, while cash refunds are logged in the transaction ledger as settled outside the app.'
+    },
+    {
+      cat: 'drivers',
+      q: 'Do I need a separate account to become a driver?',
+      a: 'No. One RYDO account works for both Rider Mode and Driver Mode. After signing up, open "Become a driver" from your rider dashboard, upload your documents and vehicle details, and once approved you can toggle between Rider and Driver in the sidebar.'
+    },
+    {
+      cat: 'drivers',
+      q: 'How do demo accounts and OTP verification work?',
+      a: 'Because no SMS or email provider is wired up in this project, signup and password-reset codes are displayed right in the UI for convenience. You can also sign in with the seeded demo accounts: Rider (rider@rydo.app / Rider@123), Car Driver (driver.car@rydo.app / Driver@123), or Admin (admin@rydo.app / Admin@123).'
+    }
+  ];
+
+  const listEl = document.getElementById('faq-list');
+  const emptyEl = document.getElementById('faq-empty');
+  const searchEl = document.getElementById('faq-search');
+  let activeCat = 'all';
+
+  function render() {
+    const term = searchEl.value.trim().toLowerCase();
+    const filtered = FAQS.filter((item) => {
+      const catOk = activeCat === 'all' || item.cat === activeCat;
+      const textOk = !term || item.q.toLowerCase().includes(term) || item.a.toLowerCase().includes(term);
+      return catOk && textOk;
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = '';
+      emptyEl.style.display = 'block';
+      return;
+    }
+
+    emptyEl.style.display = 'none';
+    listEl.innerHTML = filtered.map((item, idx) => {
+      const num = String(FAQS.indexOf(item) + 1).padStart(2, '0');
+      return `
+        <article class="faq-item ${idx === 0 && !term ? 'open' : ''}">
+          <button type="button" class="faq-q" aria-expanded="${idx === 0 && !term ? 'true' : 'false'}">
+            <span class="faq-q-left">
+              <span class="faq-num">${num}</span>
+              <span>${item.q}</span>
+            </span>
+            <svg class="faq-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </button>
+          <div class="faq-a-wrap">
+            <div class="faq-a-inner">
+              <p class="faq-a">${item.a}</p>
+            </div>
+          </div>
+        </article>`;
+    }).join('');
+
+    listEl.querySelectorAll('.faq-q').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const card = btn.closest('.faq-item');
+        const isOpen = card.classList.toggle('open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
+  }
+
+  document.querySelectorAll('.faq-cat').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.faq-cat').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      activeCat = btn.dataset.cat;
+      render();
+    });
+  });
+
+  searchEl.addEventListener('input', render);
+
+  // If already logged in, adapt navbar links smoothly
+  const token = localStorage.getItem('rydo_token');
+  if (token) {
+    document.getElementById('nav-rider-link').style.display = 'inline';
+    document.getElementById('nav-driver-link').style.display = 'inline';
+    document.getElementById('faq-nav-actions').innerHTML = `
+      <a href="/rider" class="btn btn-accent btn-sm">Open dashboard</a>
+    `;
+    const cta = document.getElementById('faq-cta-primary');
+    cta.href = '/rider';
+    cta.textContent = 'Back to dashboard';
+  }
+
+  render();
+</script>
+</body>
+</html>

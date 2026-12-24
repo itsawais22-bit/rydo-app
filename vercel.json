@@ -5,6 +5,7 @@
     { "source": "/rider", "destination": "/rider.html" },
     { "source": "/driver", "destination": "/driver.html" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/auth", "destination": "/auth.html" }
+    { "source": "/auth", "destination": "/auth.html" },
+    { "source": "/faq", "destination": "/faq.html" }
   ]
 }

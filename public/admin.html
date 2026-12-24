@@ -13,7 +13,7 @@
 </head>
 <body class="app-body">
 <div class="app-shell">
-  <aside class="app-sidebar">
+  <aside class="app-sidebar" id="sidebar">
     <div class="side-indicator" id="side-indicator"></div>
     <div class="brand-lockup" id="side-brand"></div>
     <button class="side-link active" data-view="overview">
@@ -44,6 +44,10 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       Complaints <span class="count-pill" id="complaints-pill" style="display:none;">0</span>
     </button>
+    <a href="/faq" class="side-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+      FAQ &amp; Help
+    </a>
     <div class="sidebar-spacer"></div>
     <button class="side-link" id="logout-btn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
@@ -53,13 +57,31 @@
 
   <div class="app-main">
     <header class="app-topbar">
-      <h1 id="view-title">Overview</h1>
-      <div class="topbar-actions"><div class="avatar avatar-sm" id="topbar-avatar"></div></div>
+      <div class="topbar-left">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Open menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <h1 id="view-title">Overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <a href="/faq" class="topbar-faq-link">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+          <span>FAQ</span>
+        </a>
+        <div class="avatar avatar-sm" id="topbar-avatar"></div>
+      </div>
     </header>
 
     <main class="app-content">
 
       <section class="app-view active" data-view="overview">
+        <div class="dash-welcome">
+          <div>
+            <h2>Platform operations</h2>
+            <p>Monitor users, verify driver applications, manage fare rules, and review rides in real time.</p>
+          </div>
+          <span class="dash-chip">Neon Postgres connected</span>
+        </div>
         <div class="grid-3" style="margin-bottom: var(--sp-5);">
           <div class="card stat-card"><span class="stat-label">Total users</span><span class="stat-value" id="stat-users">0</span></div>
           <div class="card stat-card"><span class="stat-label">Verified drivers</span><span class="stat-value" id="stat-drivers">0</span><span class="stat-sub" id="stat-pending-drivers"></span></div>
@@ -78,10 +100,10 @@
       <section class="app-view" data-view="users">
         <div class="card">
           <input id="user-search" placeholder="Search by name, email, or phone" style="margin-bottom:var(--sp-4); width:100%; padding:10px 14px; border-radius:8px; border:1.5px solid var(--border);" />
-          <table class="data-table">
+          <div class="table-scroll"><table class="data-table">
             <thead><tr><th>Name</th><th>Contact</th><th>Rating</th><th>Wallet</th><th>Status</th><th></th></tr></thead>
             <tbody id="users-table-body"></tbody>
-          </table>
+          </table></div>
         </div>
       </section>
 
@@ -93,10 +115,10 @@
             <option value="accepted">Accepted</option><option value="driver_arrived">Driver arrived</option>
             <option value="in_progress">In progress</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option>
           </select>
-          <table class="data-table">
+          <div class="table-scroll"><table class="data-table">
             <thead><tr><th>Route</th><th>Rider</th><th>Driver</th><th>Vehicle</th><th>Fare</th><th>Status</th><th>Payment</th></tr></thead>
             <tbody id="rides-table-body"></tbody>
-          </table>
+          </table></div>
         </div>
       </section>
 
@@ -132,5 +154,10 @@
 <script src="/assets/js/auth-client.js"></script>
 <script src="/assets/js/toast.js"></script>
 <script src="/assets/js/admin.js"></script>
+<script>
+  const mb = document.getElementById('mobile-menu-btn');
+  const sb = document.getElementById('sidebar');
+  if (mb && sb) mb.addEventListener('click', () => sb.classList.toggle('open'));
+</script>
 </body>
 </html>

@@ -6,7 +6,6 @@ const { firstMissing } = require('../utils/validators');
 
 const router = express.Router();
 
-// POST /api/complaints
 router.post(
   '/',
   requireAuth,
@@ -15,20 +14,22 @@ router.post(
     const missing = firstMissing(req.body, ['category', 'description']);
     if (missing) return res.status(400).json({ error: missing });
 
-    const info = db
-      .prepare(
-        'INSERT INTO complaints (ride_id, complainant_id, against_user_id, category, description) VALUES (?, ?, ?, ?, ?)'
-      )
-      .run(rideId || null, req.user.id, againstUserId || null, category, description);
+    const info = await db.run(
+      'INSERT INTO complaints (ride_id, complainant_id, against_user_id, category, description) VALUES (?, ?, ?, ?, ?) RETURNING id',
+      [rideId || null, req.user.id, againstUserId || null, category, description]
+    );
 
     res.status(201).json({ complaintId: info.lastInsertRowid });
   })
 );
 
-// GET /api/complaints/mine
-router.get('/mine', requireAuth, (req, res) => {
-  const rows = db.prepare('SELECT * FROM complaints WHERE complainant_id = ? ORDER BY id DESC').all(req.user.id);
-  res.json({ complaints: rows });
-});
+router.get(
+  '/mine',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const rows = await db.all('SELECT * FROM complaints WHERE complainant_id = ? ORDER BY id DESC', [req.user.id]);
+    res.json({ complaints: rows });
+  })
+);
 
 module.exports = router;
