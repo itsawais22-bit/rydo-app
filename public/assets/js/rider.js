@@ -84,9 +84,14 @@ function renderTopbarAvatar() {
 // =====================================================================
 function setupNav() {
   document.querySelectorAll('.side-link[data-view]').forEach((btn) => {
-    btn.addEventListener('click', () => switchView(btn.dataset.view));
+    btn.addEventListener('click', () => {
+      switchView(btn.dataset.view);
+      document.getElementById('sidebar')?.classList.remove('open');
+    });
   });
   requestAnimationFrame(updateSideIndicator);
+  window.addEventListener('resize', updateSideIndicator);
+  document.fonts?.ready?.then(updateSideIndicator);
 }
 
 const VIEW_TITLES = {
@@ -378,7 +383,8 @@ async function loadActiveRide() {
     currentRide = null;
   }
   document.getElementById('active-pill').style.display = currentRide ? 'inline-block' : 'none';
-  document.getElementById('carpool-link').style.display = currentRide?.carpool_group_id ? 'block' : 'none';
+  document.getElementById('carpool-link').style.display = currentRide?.carpool_group_id ? 'flex' : 'none';
+  updateSideIndicator();
   if (document.querySelector('.app-view[data-view="active"]').classList.contains('active')) renderActiveRide();
 
   clearInterval(offersPoll);
@@ -407,7 +413,7 @@ async function renderActiveRide() {
         <div class="card">
           <h3>${ride.pickup_label.split(',')[0]} &rarr; ${ride.drop_label.split(',')[0]}</h3>
           <p class="muted" style="margin-bottom:var(--sp-4);">${ride.vehicle_type} &middot; your offer PKR ${ride.rider_proposed_fare}</p>
-          <div class="empty-state" style="padding: var(--sp-5) 0;" id="offers-empty" style="display:${offers.length ? 'none' : 'block'};">
+          <div class="empty-state" id="offers-empty" style="padding: var(--sp-5) 0; display:${offers.filter((o) => o.status === 'pending').length ? 'none' : 'block'};">
             <p>Waiting for driver offers… this updates automatically.</p>
           </div>
           <div id="offers-list">
@@ -427,7 +433,7 @@ async function renderActiveRide() {
             <div class="avatar">${Auth.initials(driver?.name)}</div>
             <div style="flex:1;">
               <h4 style="font-family:var(--font-display);">${driver?.name || 'Driver'}</h4>
-              <p class="muted" style="font-size:var(--fs-xs);">${'★'.repeat(Math.round(driver?.rating_avg || 5))} ${(driver?.rating_avg || 5).toFixed(1)} &middot; ${ride.vehicle_type}</p>
+              <p class="muted" style="font-size:var(--fs-xs);">${'★'.repeat(Math.round(Number(driver?.rating_avg || 5)))} ${Number(driver?.rating_avg || 5).toFixed(1)} &middot; ${ride.vehicle_type}</p>
             </div>
           </div>
           ${ride.status !== 'in_progress' ? `
@@ -463,7 +469,7 @@ function renderOfferRow(o) {
     <div class="avatar avatar-sm">${Auth.initials(o.driver_name)}</div>
     <div class="list-row-main">
       <h4>${o.driver_name}</h4>
-      <p>${'★'.repeat(Math.round(o.rating_avg))} ${o.rating_avg.toFixed(1)} ${o.eta_min ? `&middot; ETA ${o.eta_min}m` : ''}</p>
+      <p>${'★'.repeat(Math.round(Number(o.rating_avg || 5)))} ${Number(o.rating_avg || 5).toFixed(1)} ${o.eta_min ? `&middot; ETA ${o.eta_min}m` : ''}</p>
     </div>
     <div class="offer-amount">PKR ${o.amount}</div>
     <button class="btn btn-accent btn-sm" data-accept-offer="${o.id}">Accept</button>
@@ -566,11 +572,11 @@ function setupWalletView() {
 }
 async function loadWallet() {
   const { balance, transactions } = await api.get('/users/me/wallet');
-  document.getElementById('wallet-balance').textContent = `PKR ${balance.toFixed(0)}`;
+  document.getElementById('wallet-balance').textContent = `PKR ${Number(balance || 0).toFixed(0)}`;
   document.getElementById('wallet-transactions').innerHTML = transactions.length
     ? transactions.map((t) => `<div class="list-row">
         <div class="list-row-main"><h4>${t.note || t.type}</h4><p>${new Date(t.created_at).toLocaleString()}</p></div>
-        <strong style="color:${t.amount < 0 ? 'var(--danger)' : 'var(--success)'};">${t.amount < 0 ? '-' : '+'}PKR ${Math.abs(t.amount).toFixed(0)}</strong>
+        <strong style="color:${Number(t.amount) < 0 ? 'var(--danger)' : 'var(--success)'};">${Number(t.amount) < 0 ? '-' : '+'}PKR ${Math.abs(Number(t.amount)).toFixed(0)}</strong>
       </div>`).join('')
     : `<div class="empty-state">${RydoArt.emptyRoad(80)}<p>No transactions yet.</p></div>`;
 }
@@ -736,7 +742,7 @@ async function loadProfile() {
 
   const driverStatusEl = document.getElementById('profile-driver-status');
   if (user.is_driver_enabled) {
-    driverStatusEl.innerHTML = `<span class="badge badge-success">Verified driver</span> <span class="muted" style="font-size:var(--fs-sm);">Rating ${user.rating_avg.toFixed(1)} (${user.rating_count} rides)</span>`;
+    driverStatusEl.innerHTML = `<span class="badge badge-success">Verified driver</span> <span class="muted" style="font-size:var(--fs-sm);">Rating ${Number(user.rating_avg || 5).toFixed(1)} (${user.rating_count || 0} rides)</span>`;
   } else {
     driverStatusEl.innerHTML = `<a href="#" class="muted" onclick="switchView('apply'); return false;">Apply to become a driver &rarr;</a>`;
   }

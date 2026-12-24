@@ -11,8 +11,16 @@ function safeRun(label, fn) {
 
 function init() {
   document.getElementById('logout-btn').addEventListener('click', () => Auth.logout());
-  document.querySelectorAll('.side-link[data-view]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+  document.querySelectorAll('.side-link[data-view]').forEach((btn) => btn.addEventListener('click', () => {
+    switchView(btn.dataset.view);
+    document.getElementById('sidebar')?.classList.remove('open');
+  }));
   requestAnimationFrame(updateSideIndicator);
+  window.addEventListener('resize', updateSideIndicator);
+  document.fonts?.ready?.then(updateSideIndicator);
+  document.addEventListener('rydo:themechange', () => {
+    if (lastStats) renderRidesChart(lastStats.dailyRides || []);
+  });
 
   safeRun('brand logo', () => {
     document.getElementById('side-brand').innerHTML = RydoLogo.lockup({ size: 30, wordClass: 'brand-word brand-word-dark' });
@@ -48,29 +56,49 @@ function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTi
 // OVERVIEW
 // =====================================================================
 let ridesChart;
+let lastStats = null;
+function renderRidesChart(dailyRides) {
+  const ctx = document.getElementById('rides-chart');
+  if (!ctx) return;
+  const isLight = document.documentElement.dataset.theme === 'light';
+  const tickColor = isLight ? '#475569' : '#94a3b8';
+  const gridColor = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.07)';
+  const labels = dailyRides.length ? dailyRides.map((d) => d.day.slice(5)) : ['No rides yet'];
+  const data = dailyRides.length ? dailyRides.map((d) => Number(d.rides)) : [0];
+  if (ridesChart) ridesChart.destroy();
+  ridesChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Rides requested', data, backgroundColor: isLight ? '#2f6fed' : '#2fe6d6', borderRadius: 6 }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: tickColor }, grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0, color: tickColor }, grid: { color: gridColor } },
+      },
+    },
+  });
+}
+
 async function loadOverview() {
   const s = await api.get('/admin/stats');
+  lastStats = s;
   document.getElementById('stat-users').textContent = s.totalUsers;
   document.getElementById('stat-drivers').textContent = s.totalDrivers;
   document.getElementById('stat-pending-drivers').textContent = s.pendingDrivers ? `${s.pendingDrivers} pending review` : 'none pending';
   document.getElementById('stat-active-rides').textContent = s.activeRides;
   document.getElementById('stat-completed-rides').textContent = s.completedRides;
-  document.getElementById('stat-revenue').textContent = `PKR ${s.revenue.toFixed(0)}`;
+  document.getElementById('stat-revenue').textContent = `PKR ${Number(s.revenue || 0).toFixed(0)}`;
   document.getElementById('stat-complaints').textContent = s.openComplaints;
   document.getElementById('pending-pill').style.display = s.pendingDrivers ? 'inline-block' : 'none';
   document.getElementById('pending-pill').textContent = s.pendingDrivers;
   document.getElementById('complaints-pill').style.display = s.openComplaints ? 'inline-block' : 'none';
   document.getElementById('complaints-pill').textContent = s.openComplaints;
-
-  const ctx = document.getElementById('rides-chart');
-  const labels = s.dailyRides.map((d) => d.day.slice(5));
-  const data = s.dailyRides.map((d) => d.rides);
-  if (ridesChart) ridesChart.destroy();
-  ridesChart = new Chart(ctx, {
-    type: 'bar',
-    data: { labels, datasets: [{ label: 'Rides requested', data, backgroundColor: '#2f6fed', borderRadius: 6 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } },
-  });
+  renderRidesChart(s.dailyRides || []);
 }
 
 // =====================================================================
@@ -121,8 +149,8 @@ async function loadUsers() {
     <tr>
       <td>${u.name}</td>
       <td>${u.email}<br><span class="muted" style="font-size:var(--fs-xs);">${u.phone}</span></td>
-      <td>${u.rating_avg.toFixed(1)} (${u.rating_count})</td>
-      <td>PKR ${u.wallet_balance.toFixed(0)}</td>
+      <td>${Number(u.rating_avg || 5).toFixed(1)} (${u.rating_count || 0})</td>
+      <td>PKR ${Number(u.wallet_balance || 0).toFixed(0)}</td>
       <td><span class="badge ${u.status === 'active' ? 'badge-success' : 'badge-danger'}">${u.status}</span></td>
       <td><button class="btn btn-ghost btn-sm" data-user-id="${u.id}" data-suspend="${u.status === 'active'}">${u.status === 'active' ? 'Suspend' : 'Reinstate'}</button></td>
     </tr>`).join('');

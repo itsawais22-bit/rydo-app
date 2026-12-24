@@ -11,24 +11,36 @@
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/components.css" />
 <link rel="stylesheet" href="/assets/css/faq.css" />
+<script src="/assets/js/theme.js"></script>
 </head>
 <body class="faq-body">
 
   <nav class="faq-nav">
     <a href="/" id="faq-brand" aria-label="RYDO Home"></a>
-    <div class="faq-nav-links">
+    <div class="faq-nav-links" id="faq-nav-links">
       <a href="/">Home</a>
       <a href="/faq" class="active">FAQ</a>
-      <a href="/rider" id="nav-rider-link" style="display:none;">Rider dashboard</a>
+      <a href="/admin" id="nav-admin-link" style="display:none;">Admin</a>
       <a href="/driver" id="nav-driver-link" style="display:none;">Driver mode</a>
+      <a href="/rider" id="nav-rider-link" style="display:none;">Rider dashboard</a>
     </div>
-    <div class="faq-nav-actions" id="faq-nav-actions">
-      <a href="/auth" class="btn btn-ghost-dark btn-sm">Log in</a>
-      <a href="/auth?mode=signup" class="btn btn-accent btn-sm">Sign up</a>
+    <div class="faq-nav-actions">
+      <button type="button" class="faq-theme-btn" data-theme-toggle aria-label="Toggle theme"></button>
+      <div id="faq-nav-cta" style="display:flex; align-items:center; gap:8px;">
+        <a href="/auth" class="btn btn-ghost-dark btn-sm">Log in</a>
+        <a href="/auth?mode=signup" class="btn btn-accent btn-sm">Sign up</a>
+      </div>
     </div>
   </nav>
 
   <main class="faq-main">
+    <div class="faq-back-row">
+      <a href="/" class="faq-back-link" id="faq-back-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        <span id="faq-back-label">Back home</span>
+      </a>
+    </div>
+
     <header class="faq-hero">
       <span class="faq-eyebrow">Help center</span>
       <h1>Frequently asked questions</h1>
@@ -55,7 +67,7 @@
     <section class="faq-cta">
       <div>
         <h3>Still have a question?</h3>
-        <p>Log in to book a ride, apply as a driver, or submit a complaint from your dashboard.</p>
+        <p id="faq-cta-sub">Log in to book a ride, apply as a driver, or submit a complaint from your dashboard.</p>
       </div>
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <a href="/auth" class="btn btn-accent btn-sm" id="faq-cta-primary">Go to log in</a>
@@ -65,8 +77,14 @@
   </main>
 
 <script src="/assets/js/logo.js"></script>
+<script src="/assets/js/auth-client.js"></script>
 <script>
-  rydoMountLogo('faq-brand', { dark: true });
+  // Render brand lockup using the actual RydoLogo API (safe fallback if logo.js fails)
+  try {
+    document.getElementById('faq-brand').innerHTML = RydoLogo.lockup({ size: 30, wordClass: 'brand-word brand-word-dark' });
+  } catch (e) {
+    document.getElementById('faq-brand').textContent = 'RYDO';
+  }
 
   const FAQS = [
     {
@@ -91,7 +109,7 @@
     },
     {
       cat: 'safety',
-      q: 'Why do I need a 4-digit start OTP for every trip?',
+      q: 'Why do I need a start OTP code for every trip?',
       a: 'Your start OTP ensures the right passenger boards the right vehicle. Drivers cannot move a ride to "in progress" until they enter the exact start code displayed on your Active Ride screen.'
     },
     {
@@ -153,9 +171,10 @@
     emptyEl.style.display = 'none';
     listEl.innerHTML = filtered.map((item, idx) => {
       const num = String(FAQS.indexOf(item) + 1).padStart(2, '0');
+      const isOpen = idx === 0 && !term;
       return `
-        <article class="faq-item ${idx === 0 && !term ? 'open' : ''}">
-          <button type="button" class="faq-q" aria-expanded="${idx === 0 && !term ? 'true' : 'false'}">
+        <article class="faq-item ${isOpen ? 'open' : ''}">
+          <button type="button" class="faq-q" aria-expanded="${isOpen ? 'true' : 'false'}">
             <span class="faq-q-left">
               <span class="faq-num">${num}</span>
               <span>${item.q}</span>
@@ -192,18 +211,65 @@
 
   searchEl.addEventListener('input', render);
 
-  // If already logged in, adapt navbar links smoothly
-  const token = localStorage.getItem('rydo_token');
-  if (token) {
-    document.getElementById('nav-rider-link').style.display = 'inline';
-    document.getElementById('nav-driver-link').style.display = 'inline';
-    document.getElementById('faq-nav-actions').innerHTML = `
-      <a href="/rider" class="btn btn-accent btn-sm">Open dashboard</a>
-    `;
-    const cta = document.getElementById('faq-cta-primary');
-    cta.href = '/rider';
-    cta.textContent = 'Back to dashboard';
-  }
+  // Smart role-aware back navigation (works for Admin, Driver, Rider, Auth, or Guest)
+  (function setupBackNavigation() {
+    const params = new URLSearchParams(location.search);
+    const from = params.get('from');
+    const loggedIn = Auth.isLoggedIn();
+    const currentUser = Auth.getUser();
+
+    let backHref = '/';
+    let backLabel = 'Back home';
+
+    if (from === 'admin' && currentUser?.is_admin) {
+      backHref = '/admin';
+      backLabel = 'Back to Admin dashboard';
+    } else if (from === 'driver' && loggedIn) {
+      backHref = '/driver';
+      backLabel = 'Back to Driver dashboard';
+    } else if (from === 'rider' && loggedIn) {
+      backHref = '/rider';
+      backLabel = 'Back to Rider dashboard';
+    } else if (from === 'auth') {
+      backHref = '/auth';
+      backLabel = 'Back to Log in';
+    } else if (loggedIn) {
+      if (currentUser?.is_admin) {
+        backHref = '/admin';
+        backLabel = 'Back to Admin dashboard';
+      } else if (currentUser?.active_mode === 'driver' && currentUser?.is_driver_enabled) {
+        backHref = '/driver';
+        backLabel = 'Back to Driver dashboard';
+      } else {
+        backHref = '/rider';
+        backLabel = 'Back to Rider dashboard';
+      }
+    }
+
+    const backLink = document.getElementById('faq-back-link');
+    const backText = document.getElementById('faq-back-label');
+    backLink.href = backHref;
+    backText.textContent = backLabel;
+
+    if (loggedIn) {
+      if (currentUser?.is_admin) {
+        document.getElementById('nav-admin-link').style.display = 'inline';
+      }
+      if (currentUser?.is_driver_enabled) {
+        document.getElementById('nav-driver-link').style.display = 'inline';
+      }
+      document.getElementById('nav-rider-link').style.display = 'inline';
+
+      document.getElementById('faq-nav-cta').innerHTML =
+        `<a href="${backHref}" class="btn btn-accent btn-sm">${backLabel.replace('Back to ', 'Open ')}</a>`;
+
+      const cta = document.getElementById('faq-cta-primary');
+      cta.href = backHref;
+      cta.textContent = backLabel;
+      document.getElementById('faq-cta-sub').textContent =
+        'Return straight to your active RYDO workspace anytime.';
+    }
+  })();
 
   render();
 </script>

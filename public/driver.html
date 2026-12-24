@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/components.css" />
 <link rel="stylesheet" href="/assets/css/dashboard.css" />
+<script src="/assets/js/theme.js"></script>
 <style>
   .online-toggle { display:flex; align-items:center; justify-content:space-between; padding: var(--sp-5); margin-bottom: var(--sp-5); }
   .switch { position: relative; width: 52px; height: 30px; background: var(--gray-300); border-radius: var(--radius-pill); cursor: pointer; border: none; flex-shrink:0; }
@@ -22,7 +23,7 @@
 </style>
 </head>
 <body class="app-body">
-<div id="not-approved-screen" style="display:none; min-height:100vh; display:flex; align-items:center; justify-content:center; padding: var(--sp-5);">
+<div id="not-approved-screen" style="display:none; min-height:100dvh; align-items:center; justify-content:center; padding: var(--sp-5);">
   <div class="card" style="max-width:420px; text-align:center;">
     <h2 style="margin-bottom:10px;">Driver Mode isn't unlocked yet</h2>
     <p class="muted" style="margin-bottom: var(--sp-5);">Apply with your documents from the rider app and an admin will review them.</p>
@@ -60,7 +61,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
       Profile
     </button>
-    <a href="/faq" class="side-link">
+    <a href="/faq?from=driver" class="side-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
       FAQ &amp; Help
     </a>
@@ -80,10 +81,11 @@
         <h1 id="view-title">Dashboard</h1>
       </div>
       <div class="topbar-actions">
-        <a href="/faq" class="topbar-faq-link">
+        <a href="/faq?from=driver" class="topbar-faq-link">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
           <span>FAQ</span>
         </a>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button>
         <button class="icon-btn" id="notif-btn" aria-label="Notifications">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="dot" id="notif-dot"></span>

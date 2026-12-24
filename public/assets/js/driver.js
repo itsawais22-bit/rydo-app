@@ -80,8 +80,13 @@ function renderTopbarAvatar() {
 // =====================================================================
 const VIEW_TITLES = { home: 'Dashboard', active: 'Active ride', earnings: 'Earnings', history: 'Ride history', profile: 'Profile' };
 function setupNav() {
-  document.querySelectorAll('.side-link[data-view]').forEach((btn) => btn.addEventListener('click', () => switchView(btn.dataset.view)));
+  document.querySelectorAll('.side-link[data-view]').forEach((btn) => btn.addEventListener('click', () => {
+    switchView(btn.dataset.view);
+    document.getElementById('sidebar')?.classList.remove('open');
+  }));
   requestAnimationFrame(updateSideIndicator);
+  window.addEventListener('resize', updateSideIndicator);
+  document.fonts?.ready?.then(updateSideIndicator);
 }
 function updateSideIndicator() {
   const indicator = document.getElementById('side-indicator');
@@ -339,13 +344,13 @@ function stopLocationStream() {
 // =====================================================================
 async function loadEarnings() {
   const { total, completedRides, transactions } = await api.get('/payments/earnings');
-  document.getElementById('earn-total').textContent = `PKR ${total.toFixed(0)}`;
+  document.getElementById('earn-total').textContent = `PKR ${Number(total || 0).toFixed(0)}`;
   document.getElementById('earn-rides').textContent = completedRides;
-  document.getElementById('earn-rating').textContent = user.rating_count ? user.rating_avg.toFixed(1) : '—';
+  document.getElementById('earn-rating').textContent = user.rating_count ? Number(user.rating_avg || 5).toFixed(1) : '—';
   document.getElementById('earnings-list').innerHTML = transactions.length
     ? transactions.map((t) => `<div class="list-row">
         <div class="list-row-main"><h4>${t.note}</h4><p>${new Date(t.created_at).toLocaleString()}</p></div>
-        <strong style="color:var(--success);">+PKR ${t.amount.toFixed(0)}</strong>
+        <strong style="color:var(--success);">+PKR ${Number(t.amount || 0).toFixed(0)}</strong>
       </div>`).join('')
     : `<div class="empty-state">${RydoArt.emptyRoad(90)}<p>No earnings yet — accept your first ride request!</p></div>`;
 }

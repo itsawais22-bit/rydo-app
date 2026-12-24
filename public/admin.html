@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/components.css" />
 <link rel="stylesheet" href="/assets/css/dashboard.css" />
+<script src="/assets/js/theme.js"></script>
 </head>
 <body class="app-body">
 <div class="app-shell">
@@ -44,7 +45,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
       Complaints <span class="count-pill" id="complaints-pill" style="display:none;">0</span>
     </button>
-    <a href="/faq" class="side-link">
+    <a href="/faq?from=admin" class="side-link">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
       FAQ &amp; Help
     </a>
@@ -64,10 +65,11 @@
         <h1 id="view-title">Overview</h1>
       </div>
       <div class="topbar-actions">
-        <a href="/faq" class="topbar-faq-link">
+        <a href="/faq?from=admin" class="topbar-faq-link">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
           <span>FAQ</span>
         </a>
+        <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle theme"></button>
         <div class="avatar avatar-sm" id="topbar-avatar"></div>
       </div>
     </header>

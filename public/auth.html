@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/components.css" />
 <link rel="stylesheet" href="/assets/css/auth.css" />
+<script src="/assets/js/theme.js"></script>
 </head>
 <body class="auth-body">
 
@@ -19,7 +20,7 @@
       <p>"Every fare starts as a conversation, not a number handed down to you."</p>
       <span>Set your price, compare real offers from nearby drivers, and pick the one that works for you.</span>
     </div>
-    <span style="color: var(--text-dark-muted); font-size: var(--fs-xs);">RYDO — Unified Ride-Booking Platform · <a href="/faq" style="color: var(--cyan-300);">FAQ</a></span>
+    <span style="color: var(--text-dark-muted); font-size: var(--fs-xs);">RYDO — Unified Ride-Booking Platform · <a href="/faq?from=auth" style="color: var(--cyan-300);">FAQ</a></span>
   </section>
 
   <section class="auth-panel">
@@ -39,7 +40,7 @@
           <div class="field"><label for="login-password">Password</label><input id="login-password" type="password" name="password" required /></div>
           <button class="btn btn-primary btn-block btn-lg" type="submit">Log in</button>
         </form>
-        <p class="auth-foot-link"><a href="#" data-goto="forgot">Forgot your password?</a> · <a href="/faq">FAQ &amp; Help</a></p>
+        <p class="auth-foot-link"><a href="#" data-goto="forgot">Forgot your password?</a> · <a href="/faq?from=auth">FAQ &amp; Help</a></p>
       </div>
 
       <div class="auth-view" data-view="signup">
